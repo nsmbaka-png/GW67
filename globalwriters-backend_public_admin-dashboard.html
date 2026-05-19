@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Panel — Global Writers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #16a34a; --green-dark: #15803d; --green-deeper: #0f5c2e;
+      --green-light: #dcfce7; --green-pale: #f0fdf4;
+      --accent: #f59e0b; --accent-light: #fef3c7;
+      --dark: #0a1f0f; --text: #1c2b20; --text-muted: #4b7a57;
+      --white: #fff; --border: #d1fae5; --bg: #f0fdf4;
+      --red: #dc2626; --red-light: #fee2e2;
+      --blue: #2563eb; --blue-light: #dbeafe;
+      --purple: #7c3aed; --purple-light: #ede9fe;
+      --sidebar-w: 250px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--dark);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; height: 100vh; z-index: 100;
+      transition: transform 0.3s;
+    }
+    .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--green); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.1rem; color: white; }
+    .brand-name { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1rem; color: white; }
+    .brand-name span { color: #86efac; }
+    .admin-badge { background: var(--accent); color: var(--dark); font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: auto; }
+    .sidebar-nav { flex: 1; padding: 14px 12px; overflow-y: auto; }
+    .nav-section { font-size: 0.67rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.28); padding: 0 8px; margin: 14px 0 5px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 0.87rem; font-weight: 500; color: rgba(255,255,255,0.58); transition: all 0.18s; margin-bottom: 2px; }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+    .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-count { margin-left: auto; background: var(--red); color: white; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 50px; }
+    .sidebar-admin { padding: 14px 20px 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .admin-info { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .admin-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; color: var(--dark); }
+    .admin-name { font-size: 0.85rem; font-weight: 600; color: white; }
+    .admin-email { font-size: 0.72rem; color: rgba(255,255,255,0.4); }
+    .logout-btn { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 9px; cursor: pointer; font-size: 0.85rem; font-weight: 500; color: rgba(255,255,255,0.45); transition: all 0.18s; width: 100%; background: none; border: none; }
+    .logout-btn:hover { background: rgba(220,38,38,0.15); color: #fca5a5; }
+
+    /* ── MAIN ── */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+    .topbar { background: white; border-bottom: 1.5px solid var(--border); padding: 0 28px; height: 62px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; }
+    .hamburger span { display: block; width: 20px; height: 2px; background: var(--dark); margin: 4px 0; border-radius: 2px; }
+    .page-title { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.2rem; color: var(--dark); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .top-btn { background: var(--bg); border: 1.5px solid var(--border); padding: 7px 14px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--text-muted); transition: all 0.2s; }
+    .top-btn:hover { border-color: var(--green); color: var(--green); }
+    .top-btn.green { background: var(--green); color: white; border-color: var(--green); }
+    .content { padding: 26px 28px; flex: 1; }
+
+    /* ── PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── STATS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px,1fr)); gap: 16px; margin-bottom: 26px; }
+    .stat-card { background: white; border-radius: 14px; padding: 20px 18px; border: 1.5px solid var(--border); position: relative; overflow: hidden; }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--green); }
+    .stat-card.amber::before { background: var(--accent); }
+    .stat-card.blue::before  { background: var(--blue); }
+    .stat-card.red::before   { background: var(--red); }
+    .stat-card.purple::before{ background: var(--purple); }
+    .stat-label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 1.85rem; font-weight: 800; color: var(--dark); }
+    .stat-sub   { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── BUTTONS ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.84rem; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-green  { background: var(--green);  color: white; }
+    .btn-green:hover  { background: var(--green-dark); }
+    .btn-red    { background: var(--red);    color: white; }
+    .btn-red:hover    { background: #b91c1c; }
+    .btn-amber  { background: var(--accent); color: var(--dark); }
+    .btn-blue   { background: var(--blue);   color: white; }
+    .btn-outline{ background: transparent; border: 1.5px solid var(--border); color: var(--text-muted); }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+    .btn-xs { padding: 4px 10px; font-size: 0.74rem; }
+
+    /* ── TABLE ── */
+    .section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .section-hdr h3 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.08rem; color: var(--dark); }
+    .table-wrap { background: white; border-radius: 14px; border: 1.5px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+    .table-search { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-input { flex: 1; min-width: 180px; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.87rem; outline: none; background: var(--green-pale); }
+    .search-input:focus { border-color: var(--green); background: white; }
+    .filter-select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; background: var(--green-pale); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--green-pale); }
+    th { padding: 11px 16px; text-align: left; font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); white-space: nowrap; }
+    td { padding: 13px 16px; font-size: 0.86rem; color: var(--text); border-top: 1px solid var(--border); }
+    tr:hover td { background: var(--green-pale); }
+
+    /* ── BADGES ── */
+    .badge { display: inline-flex; padding: 3px 9px; border-radius: 50px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
+    .badge-active   { background: var(--green-light);  color: var(--green-dark); }
+    .badge-pending  { background: var(--accent-light); color: #92400e; }
+    .badge-suspended{ background: var(--red-light);    color: var(--red); }
+    .badge-open     { background: var(--blue-light);   color: var(--blue); }
+    .badge-assigned { background: var(--accent-light); color: #92400e; }
+    .badge-submitted{ background: var(--purple-light); color: var(--purple); }
+    .badge-approved { background: var(--green-light);  color: var(--green-dark); }
+    .badge-completed{ background: var(--green-light);  color: var(--green-dark); }
+    .badge-failed   { background: var(--red-light);    color: var(--red); }
+    .badge-writer   { background: var(--blue-light);   color: var(--blue); }
+    .badge-admin    { background: var(--purple-light);  color: var(--purple); }
+
+    /* ── MODAL ── */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); z-index: 400; align-items: center; justify-content: center; padding: 16px; }
+    .overlay.open { display: flex; }
+    .modal { background: white; border-radius: 18px; width: 100%; max-width: 500px; overflow: hidden; animation: popUp 0.25s ease; max-height: 92vh; overflow-y: auto; }
+    @keyframes popUp { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-hdr { background: linear-gradient(135deg, var(--green-deeper), var(--green)); padding: 22px 26px; position: relative; }
+    .modal-hdr h3 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.1rem; color: white; }
+    .modal-hdr p { font-size: 0.82rem; color: rgba(255,255,255,0.7); margin-top: 3px; }
+    .modal-close { position: absolute; top: 13px; right: 15px; background: rgba(255,255,255,0.15); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 0.85rem; }
+    .modal-body { padding: 22px 26px 26px; }
+    .fg { margin-bottom: 14px; }
+    .fg label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--dark); margin-bottom: 6px; }
+    .fg input, .fg select, .fg textarea { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; background: var(--green-pale); }
+    .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--green); background: white; }
+    .fg textarea { resize: vertical; min-height: 80px; }
+    .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-submit { width: 100%; padding: 12px; background: var(--green); color: white; border: none; border-radius: 9px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 6px; }
+    .modal-submit:hover { background: var(--green-dark); }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 22px; right: 22px; background: var(--dark); color: white; padding: 12px 20px; border-radius: 10px; font-size: 0.87rem; font-weight: 500; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.3s; max-width: 320px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--green); }
+    .toast.error   { background: var(--red); }
+    .toast.warning { background: var(--accent); color: var(--dark); }
+
+    /* ── CONFIRM DIALOG ── */
+    .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500; align-items: center; justify-content: center; }
+    .confirm-overlay.open { display: flex; }
+    .confirm-box { background: white; border-radius: 14px; padding: 28px; max-width: 360px; width: 90%; text-align: center; }
+    .confirm-box h4 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.05rem; color: var(--dark); margin-bottom: 10px; }
+    .confirm-box p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px; line-height: 1.6; }
+    .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .hamburger { display: block; }
+      .content { padding: 18px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .fg-row { grid-template-columns: 1fr; }
+      .table-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">G</div>
+    <span class="brand-name">Global <span>Writers</span></span>
+    <span class="admin-badge">ADMIN</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showPanel('dashboard',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section">Writers</div>
+    <div class="nav-item" onclick="showPanel('writers',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      All Writers
+    </div>
+    <div class="nav-item" onclick="showPanel('pending-writers',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      Pending Approval
+      <span class="nav-count" id="pendingWriterCount">3</span>
+    </div>
+    <div class="nav-section">Tasks</div>
+    <div class="nav-item" onclick="showPanel('tasks',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Manage Tasks
+    </div>
+    <div class="nav-item" onclick="showPanel('submissions',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Submissions
+      <span class="nav-count" id="pendingSubCount">5</span>
+    </div>
+    <div class="nav-section">Finance</div>
+    <div class="nav-item" onclick="showPanel('payments',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+      Payments
+    </div>
+    <div class="nav-section">Tools</div>
+    <div class="nav-item" onclick="showPanel('notify',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      Send Notification
+    </div>
+  </nav>
+  <div class="sidebar-admin">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin</div>
+        <div class="admin-email">nsmbaka@gmail.com</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="15" height="15"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="page-title" id="pageTitle">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <button class="top-btn" onclick="showPanel('tasks',document.querySelector('[onclick*=\"tasks\"]'))">+ Post Task</button>
+      <button class="top-btn green" onclick="showPanel('pending-writers',document.querySelector('[onclick*=\"pending\"]'))">⏳ Pending (<span id="topPending">3</span>)</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Writers</div><div class="stat-value">248</div><div class="stat-sub">All registered</div></div>
+        <div class="stat-card amber"><div class="stat-label">Active Writers</div><div class="stat-value">215</div><div class="stat-sub">Earning today</div></div>
+        <div class="stat-card blue"><div class="stat-label">Open Tasks</div><div class="stat-value">12</div><div class="stat-sub">Awaiting bids</div></div>
+        <div class="stat-card red"><div class="stat-label">Pending Review</div><div class="stat-value">5</div><div class="stat-sub">Submissions</div></div>
+        <div class="stat-card purple"><div class="stat-label">Paid Out Today</div><div class="stat-value">Ksh 52k</div><div class="stat-sub">Via M-PESA</div></div>
+        <div class="stat-card"><div class="stat-label">Total Paid Out</div><div class="stat-value">Ksh 4.2M</div><div class="stat-sub">All time</div></div>
+      </div>
+
+      <!-- Pending Writers -->
+      <div class="section-hdr">
+        <h3>⏳ Pending Writer Approvals</h3>
+        <button class="btn btn-outline btn-sm" onclick="showPanel('pending-writers',null)">View All</button>
+      </div>
+      <div class="table-wrap" style="margin-bottom:24px;">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Subject</th><th>Registered</th><th>Actions</th></tr></thead>
+          <tbody id="pendingWritersTable">
+            <tr>
+              <td><strong>Alice Wanjiru</strong></td><td>alice@example.com</td><td>0712345678</td>
+              <td>Business Studies</td><td>1 hour ago</td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-xs" onclick="activateWriter(1,'Alice')">✓ Activate</button>
+                <button class="btn btn-red btn-xs" onclick="confirmAction('Reject Alice Wanjiru?','This will suspend her account.', ()=>showToast('Writer rejected.','error'))">✗ Reject</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>David Omondi</strong></td><td>david@example.com</td><td>0723456789</td>
+              <td>Engineering</td><td>3 hours ago</td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-xs" onclick="activateWriter(2,'David')">✓ Activate</button>
+                <button class="btn btn-red btn-xs" onclick="confirmAction('Reject David Omondi?','This will suspend his account.', ()=>showToast('Writer rejected.','error'))">✗ Reject</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Grace Achieng</strong></td><td>grace@example.com</td><td>0734567890</td>
+              <td>Medicine & Nursing</td><td>5 hours ago</td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-xs" onclick="activateWriter(3,'Grace')">✓ Activate</button>
+                <button class="btn btn-red btn-xs" onclick="confirmAction('Reject Grace Achieng?','This will suspend her account.', ()=>showToast('Writer rejected.','error'))">✗ Reject</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pending Submissions -->
+      <div class="section-hdr">
+        <h3>📋 Pending Submissions</h3>
+        <button class="btn btn-outline btn-sm" onclick="showPanel('submissions',null)">View All</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task</th><th>Writer</th><th>Amount</th><th>Submitted</th><th>File</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Marketing Strategy Report</strong></td><td>Brian Mwangi</td>
+              <td style="font-weight:700;color:var(--green);">Ksh 4,500</td><td>30 min ago</td>
+              <td><a href="#" style="color:var(--blue);font-size:0.8rem;">📎 View File</a></td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-xs" onclick="approveTask(1,'Brian')">✓ Approve</button>
+                <button class="btn btn-amber btn-xs" onclick="showToast('Revision requested.','warning')">↩ Revision</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Nursing Care Plan</strong></td><td>Grace Achieng</td>
+              <td style="font-weight:700;color:var(--green);">Ksh 3,800</td><td>1 hour ago</td>
+              <td><a href="#" style="color:var(--blue);font-size:0.8rem;">📎 View File</a></td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-xs" onclick="approveTask(2,'Grace')">✓ Approve</button>
+                <button class="btn btn-amber btn-xs" onclick="showToast('Revision requested.','warning')">↩ Revision</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ALL WRITERS ── -->
+    <div class="panel" id="panel-writers">
+      <div class="table-wrap">
+        <div class="table-search">
+          <input class="search-input" placeholder="Search by name, email, username..." id="writerSearch" oninput="filterWriters()" />
+          <select class="filter-select" id="writerStatusFilter" onchange="filterWriters()">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="pending">Pending</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Subject</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="writersTable">
+            <!-- rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PENDING WRITERS ── -->
+    <div class="panel" id="panel-pending-writers">
+      <div class="section-hdr"><h3>Pending Writer Approvals</h3></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Subject</th><th>Registered</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Alice Wanjiru</strong></td><td>alice@example.com</td><td>0712345678</td>
+              <td>Business Studies</td><td>1 hour ago</td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-sm" onclick="activateWriter(1,'Alice')">✓ Activate</button>
+                <button class="btn btn-red btn-sm">✗ Reject</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>David Omondi</strong></td><td>david@example.com</td><td>0723456789</td>
+              <td>Engineering</td><td>3 hours ago</td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-sm" onclick="activateWriter(2,'David')">✓ Activate</button>
+                <button class="btn btn-red btn-sm">✗ Reject</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Grace Achieng</strong></td><td>grace@example.com</td><td>0734567890</td>
+              <td>Medicine & Nursing</td><td>5 hours ago</td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-sm" onclick="activateWriter(3,'Grace')">✓ Activate</button>
+                <button class="btn btn-red btn-sm">✗ Reject</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── MANAGE TASKS ── -->
+    <div class="panel" id="panel-tasks">
+      <div class="section-hdr">
+        <h3>All Tasks</h3>
+        <button class="btn btn-green btn-sm" onclick="openModal('postTaskModal')">+ Post New Task</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-search">
+          <input class="search-input" placeholder="Search tasks..." />
+          <select class="filter-select" id="taskStatusFilter">
+            <option value="">All Status</option>
+            <option>open</option><option>assigned</option>
+            <option>submitted</option><option>approved</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Title</th><th>Subject</th><th>Pages</th><th>Amount</th><th>Deadline</th><th>Writer</th><th>Status</th><th>Bids</th><th>Action</th></tr></thead>
+          <tbody id="tasksTable">
+            <!-- rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SUBMISSIONS ── -->
+    <div class="panel" id="panel-submissions">
+      <div class="section-hdr"><h3>Pending Submissions</h3></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task</th><th>Writer</th><th>Amount</th><th>Submitted</th><th>File</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Marketing Strategy Report</strong></td><td>Brian Mwangi</td>
+              <td style="font-weight:700;color:var(--green);">Ksh 4,500</td><td>30 min ago</td>
+              <td><a href="#" style="color:var(--blue);font-size:0.82rem;font-weight:600;">📎 Download</a></td>
+              <td style="font-size:0.8rem;color:var(--text-muted);">Formatted per APA 7th ed.</td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-sm" onclick="approveTask(1,'Brian')">✓ Approve & Pay</button>
+                <button class="btn btn-amber btn-sm">↩ Revision</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Nursing Care Plan — Diabetes</strong></td><td>Peter Otieno</td>
+              <td style="font-weight:700;color:var(--green);">Ksh 3,800</td><td>1 hr ago</td>
+              <td><a href="#" style="color:var(--blue);font-size:0.82rem;font-weight:600;">📎 Download</a></td>
+              <td style="font-size:0.8rem;color:var(--text-muted);">—</td>
+              <td style="display:flex;gap:6px;">
+                <button class="btn btn-green btn-sm" onclick="approveTask(2,'Peter')">✓ Approve & Pay</button>
+                <button class="btn btn-amber btn-sm">↩ Revision</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PAYMENTS ── -->
+    <div class="panel" id="panel-payments">
+      <div class="stats-grid" style="margin-bottom:22px;">
+        <div class="stat-card"><div class="stat-label">Today's Payouts</div><div class="stat-value">Ksh 52k</div></div>
+        <div class="stat-card amber"><div class="stat-label">This Month</div><div class="stat-value">Ksh 820k</div></div>
+        <div class="stat-card blue"><div class="stat-label">Total All Time</div><div class="stat-value">Ksh 4.2M</div></div>
+        <div class="stat-card red"><div class="stat-label">Failed Payments</div><div class="stat-value">2</div></div>
+      </div>
+      <div class="section-hdr"><h3>Payment Transactions</h3></div>
+      <div class="table-wrap">
+        <div class="table-search">
+          <input class="search-input" placeholder="Search by writer, receipt..." />
+          <select class="filter-select">
+            <option value="">All Types</option>
+            <option>earning</option><option>withdrawal</option>
+          </select>
+          <select class="filter-select">
+            <option value="">All Status</option>
+            <option>completed</option><option>pending</option><option>failed</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Writer</th><th>Type</th><th>Amount</th><th>Phone</th><th>M-PESA Receipt</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="paymentsTable">
+            <!-- rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SEND NOTIFICATION ── -->
+    <div class="panel" id="panel-notify">
+      <div style="max-width:520px;">
+        <div class="profile-card" style="background:white;border-radius:14px;border:1.5px solid var(--border);padding:28px;">
+          <h3 style="font-family:'Playfair Display',serif;font-weight:800;font-size:1.1rem;color:var(--dark);margin-bottom:20px;">📢 Send Notification to Writers</h3>
+          <div class="fg">
+            <label>Target Audience</label>
+            <select id="notifTarget">
+              <option value="active">Active Writers Only</option>
+              <option value="all">All Writers</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Message</label>
+            <textarea id="notifMessage" rows="4" placeholder="Type your notification message here..."></textarea>
+          </div>
+          <button class="btn btn-green" style="width:100%;padding:13px;" onclick="sendNotification()">Send Notification →</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- POST TASK MODAL -->
+<div class="overlay" id="postTaskModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <button class="modal-close" onclick="closeModal('postTaskModal')">✕</button>
+      <h3>Post New Task</h3>
+      <p>Fill in the task details below</p>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Task Title</label><input type="text" id="t_title" placeholder="e.g. Financial Analysis Report" /></div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Subject</label>
+          <select id="t_subject">
+            <option>Business Studies</option><option>Engineering</option>
+            <option>Medicine & Nursing</option><option>Statistics & Math</option>
+            <option>Law</option><option>Computer Science</option>
+            <option>English & Literature</option><option>History</option>
+            <option>Psychology</option><option>Finance & Accounting</option>
+            <option>Article Writing</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Pages</label><input type="number" id="t_pages" placeholder="e.g. 5" min="1" /></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Amount (Ksh)</label><input type="number" id="t_amount" placeholder="e.g. 4500" /></div>
+        <div class="fg"><label>Deadline</label><input type="datetime-local" id="t_deadline" /></div>
+      </div>
+      <div class="fg"><label>Task Description</label><textarea id="t_desc" rows="3" placeholder="Detailed instructions for the writer..."></textarea></div>
+      <button class="modal-submit" onclick="handlePostTask()">Post Task →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN TASK MODAL -->
+<div class="overlay" id="assignModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <button class="modal-close" onclick="closeModal('assignModal')">✕</button>
+      <h3>Assign Task</h3>
+      <p id="assignTaskName">Select a writer to assign this task</p>
+    </div>
+    <div class="modal-body">
+      <div id="bidsList" style="margin-bottom:16px;"></div>
+      <button class="modal-submit" onclick="handleAssign()">Confirm Assignment →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h4 id="confirmTitle">Are you sure?</h4>
+    <p id="confirmMsg">This action cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-red" id="confirmYes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── SAMPLE DATA ──────────────────────────────────────────
+  const writers = [
+    { id:1, name:'Brian Mwangi',  username:'brianmwangi', email:'brian@example.com', phone:'0712345678', subject:'Business Studies', balance:4250, status:'active' },
+    { id:2, name:'Janet Koech',   username:'janetkoech',  email:'janet@example.com', phone:'0723456789', subject:'Medicine & Nursing', balance:1800, status:'active' },
+    { id:3, name:'Peter Otieno',  username:'peterotieno', email:'peter@example.com', phone:'0734567890', subject:'Engineering',         balance:6500, status:'active' },
+    { id:4, name:'Mary Njeri',    username:'marynjeri',   email:'mary@example.com',  phone:'0745678901', subject:'Law',                 balance:0,    status:'suspended' },
+    { id:5, name:'Kevin Mutuku',  username:'kevinmutuku', email:'kevin@example.com', phone:'0756789012', subject:'Computer Science',    balance:2100, status:'active' },
+  ];
+
+  const tasks = [
+    { id:1, title:'Marketing Strategy Report', subject:'Business Studies', pages:5, amount:4500, deadline:'Today 11:59 PM', writer:'Brian Mwangi', status:'assigned', bids:4 },
+    { id:2, title:'Nursing Care Plan', subject:'Medicine & Nursing', pages:4, amount:3800, deadline:'Tomorrow 8AM', writer:'—', status:'open', bids:2 },
+    { id:3, title:'Software Design Doc', subject:'Computer Science', pages:6, amount:5000, deadline:'Tomorrow 12PM', writer:'—', status:'open', bids:5 },
+    { id:4, title:'Business Ethics Essay', subject:'Business Studies', pages:3, amount:4500, deadline:'Yesterday', writer:'Brian Mwangi', status:'approved', bids:3 },
+    { id:5, title:'Nursing Research Paper', subject:'Medicine & Nursing', pages:4, amount:3800, deadline:'2 days ago', writer:'Janet Koech', status:'approved', bids:2 },
+  ];
+
+  const payments = [
+    { id:1, writer:'Brian Mwangi', type:'earning', amount:4500, phone:'0712345678', receipt:'QHY3K9P2LM', status:'completed', date:'Today 9:00 AM' },
+    { id:2, writer:'Brian Mwangi', type:'withdrawal', amount:5000, phone:'0712345678', receipt:'QHX2J8N1KL', status:'completed', date:'Yesterday' },
+    { id:3, writer:'Janet Koech',  type:'earning', amount:3800, phone:'0723456789', receipt:'QGW1I7M0JK', status:'completed', date:'2 days ago' },
+    { id:4, writer:'Peter Otieno', type:'withdrawal', amount:6000, phone:'0734567890', receipt:'QFV0H6L9IJ', status:'completed', date:'3 days ago' },
+    { id:5, writer:'Mary Njeri',   type:'withdrawal', amount:1000, phone:'0745678901', receipt:'—', status:'failed', date:'4 days ago' },
+  ];
+
+  // ── RENDER ───────────────────────────────────────────────
+  function renderWriters(data) {
+    document.getElementById('writersTable').innerHTML = data.map(w => `
+      <tr>
+        <td>${w.id}</td>
+        <td><strong>${w.name}</strong></td>
+        <td>${w.username}</td>
+        <td>${w.email}</td>
+        <td>${w.phone}</td>
+        <td>${w.subject}</td>
+        <td style="font-weight:700;color:var(--green);">Ksh ${w.balance.toLocaleString()}</td>
+        <td><span class="badge badge-${w.status}">${w.status}</span></td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap;">
+          ${w.status !== 'active' ? `<button class="btn btn-green btn-xs" onclick="activateWriter(${w.id},'${w.name.split(' ')[0]}')">Activate</button>` : ''}
+          ${w.status !== 'suspended' ? `<button class="btn btn-red btn-xs" onclick="confirmAction('Suspend ${w.name}?','Writer will lose access.',()=>showToast('Writer suspended.','error'))">Suspend</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderTasks(data) {
+    document.getElementById('tasksTable').innerHTML = data.map(t => `
+      <tr>
+        <td>${t.id}</td>
+        <td><strong>${t.title}</strong></td>
+        <td>${t.subject}</td>
+        <td>${t.pages}</td>
+        <td style="font-weight:700;color:var(--green);">Ksh ${t.amount.toLocaleString()}</td>
+        <td style="font-size:0.82rem;">${t.deadline}</td>
+        <td style="font-size:0.82rem;">${t.writer}</td>
+        <td><span class="badge badge-${t.status}">${t.status}</span></td>
+        <td>${t.bids}</td>
+        <td>
+          ${t.status === 'open' ? `<button class="btn btn-blue btn-xs" onclick="openAssignModal(${t.id},'${t.title}')">Assign</button>` : ''}
+          ${t.status === 'submitted' ? `<button class="btn btn-green btn-xs" onclick="approveTask(${t.id},'${t.writer}')">Approve</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderPayments(data) {
+    document.getElementById('paymentsTable').innerHTML = data.map(p => `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.writer}</td>
+        <td>${p.type}</td>
+        <td style="font-weight:700;color:${p.type==='earning'?'var(--green)':'var(--red)'};">${p.type==='earning'?'+':'-'}Ksh ${p.amount.toLocaleString()}</td>
+        <td>${p.phone}</td>
+        <td style="font-size:0.8rem;">${p.receipt}</td>
+        <td><span class="badge badge-${p.status}">${p.status}</span></td>
+        <td style="font-size:0.82rem;">${p.date}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ── FILTERS ──────────────────────────────────────────────
+  function filterWriters() {
+    const q = document.getElementById('writerSearch').value.toLowerCase();
+    const s = document.getElementById('writerStatusFilter').value;
+    const filtered = writers.filter(w =>
+      (!q || w.name.toLowerCase().includes(q) || w.email.toLowerCase().includes(q) || w.username.toLowerCase().includes(q)) &&
+      (!s || w.status === s)
+    );
+    renderWriters(filtered);
+  }
+
+  // ── ACTIONS ──────────────────────────────────────────────
+  function activateWriter(id, name) {
+    showToast(`${name}'s account has been activated! Activation email sent.`, 'success');
+    // API: PUT /api/admin/users/{id}/status  body: { status: 'active' }
+    const count = parseInt(document.getElementById('pendingWriterCount').textContent) - 1;
+    document.getElementById('pendingWriterCount').textContent = Math.max(0, count);
+    document.getElementById('topPending').textContent = Math.max(0, count);
+  }
+
+  function approveTask(id, writer) {
+    confirmAction(
+      `Approve & Pay ${writer}?`,
+      `This will immediately credit ${writer}'s M-PESA account.`,
+      () => {
+        showToast(`Task approved! M-PESA payment sent to ${writer}.`, 'success');
+        const count = parseInt(document.getElementById('pendingSubCount').textContent) - 1;
+        document.getElementById('pendingSubCount').textContent = Math.max(0, count);
+        // API: PUT /api/tasks/{id}/approve
+      }
+    );
+  }
+
+  function openAssignModal(taskId, title) {
+    document.getElementById('assignTaskName').textContent = `Task: "${title}"`;
+    document.getElementById('bidsList').innerHTML = `
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">Select a writer to assign:</p>
+      ${['Brian Mwangi (14 completed)', 'Janet Koech (9 completed)', 'Kevin Mutuku (6 completed)'].map((w,i) => `
+        <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;margin-bottom:8px;">
+          <input type="radio" name="writer" value="${i+1}" style="accent-color:var(--green);" />
+          <span style="font-size:0.88rem;font-weight:600;">${w}</span>
+        </label>
+      `).join('')}
+    `;
+    openModal('assignModal');
+  }
+
+  function handleAssign() {
+    const sel = document.querySelector('input[name="writer"]:checked');
+    if (!sel) { showToast('Please select a writer.', 'error'); return; }
+    showToast('Task assigned! Writer has been notified.', 'success');
+    closeModal('assignModal');
+    // API: PUT /api/tasks/{id}/assign  body: { writer_id }
+  }
+
+  function handlePostTask() {
+    const title = document.getElementById('t_title').value.trim();
+    const amount = document.getElementById('t_amount').value;
+    if (!title || !amount) { showToast('Please fill in all required fields.', 'error'); return; }
+    showToast(`Task "${title}" posted successfully!`, 'success');
+    closeModal('postTaskModal');
+    // API: POST /api/tasks
+  }
+
+  function sendNotification() {
+    const msg = document.getElementById('notifMessage').value.trim();
+    const target = document.getElementById('notifTarget').value;
+    if (!msg) { showToast('Please enter a message.', 'error'); return; }
+    showToast(`Notification sent to all ${target} writers!`, 'success');
+    document.getElementById('notifMessage').value = '';
+    // API: POST /api/admin/notify
+  }
+
+  // ── NAV ──────────────────────────────────────────────────
+  function showPanel(name, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    const titles = { dashboard:'Dashboard', writers:'All Writers', 'pending-writers':'Pending Approvals', tasks:'Manage Tasks', submissions:'Submissions', payments:'Payments', notify:'Send Notification' };
+    document.getElementById('pageTitle').textContent = titles[name] || name;
+  }
+
+  // ── MODALS ───────────────────────────────────────────────
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); });
+  });
+
+  // ── CONFIRM ──────────────────────────────────────────────
+  let confirmCallback = null;
+  function confirmAction(title, msg, cb) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    confirmCallback = cb;
+    document.getElementById('confirmOverlay').classList.add('open');
+  }
+  function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('open'); }
+  document.getElementById('confirmYes').onclick = () => { closeConfirm(); if (confirmCallback) confirmCallback(); };
+
+  // ── TOAST ────────────────────────────────────────────────
+  function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type + ' show';
+    setTimeout(() => t.className = 'toast', 3500);
+  }
+
+  // ── AUTH ─────────────────────────────────────────────────
+  function handleLogout() {
+    confirmAction('Logout?', 'You will be returned to the login page.', () => {
+      localStorage.removeItem('gw_token');
+      window.location.href = '/';
+    });
+  }
+
+  // ── INIT ─────────────────────────────────────────────────
+  renderWriters(writers);
+  renderTasks(tasks);
+  renderPayments(payments);
+</script>
+</body>
+</html>

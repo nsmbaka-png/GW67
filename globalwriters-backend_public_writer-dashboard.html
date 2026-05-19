@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Writer Dashboard — Global Writers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #16a34a; --green-dark: #15803d; --green-deeper: #0f5c2e;
+      --green-light: #dcfce7; --green-pale: #f0fdf4;
+      --accent: #f59e0b; --accent-light: #fef3c7;
+      --dark: #0a1f0f; --text: #1c2b20; --text-muted: #4b7a57;
+      --white: #fff; --border: #d1fae5; --bg: #f0fdf4;
+      --red: #dc2626; --red-light: #fee2e2;
+      --blue: #2563eb; --blue-light: #dbeafe;
+      --sidebar-w: 240px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--dark);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; height: 100vh;
+      z-index: 100; transition: transform 0.3s;
+    }
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: var(--green); display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.1rem; color: white;
+    }
+    .brand-name { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1rem; color: white; }
+    .brand-name span { color: #86efac; }
+    .sidebar-user {
+      padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--green); display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem; color: white; flex-shrink: 0;
+    }
+    .user-name { font-size: 0.88rem; font-weight: 600; color: white; }
+    .user-role { font-size: 0.74rem; color: rgba(255,255,255,0.45); }
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    .nav-section { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.3); padding: 0 8px; margin: 16px 0 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 9px; cursor: pointer;
+      font-size: 0.88rem; font-weight: 500; color: rgba(255,255,255,0.6);
+      transition: all 0.18s; margin-bottom: 2px;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+    .nav-item.active { background: var(--green); color: white; font-weight: 600; }
+    .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto; background: var(--accent); color: var(--dark);
+      font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 50px;
+    }
+    .sidebar-footer {
+      padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 9px; cursor: pointer;
+      font-size: 0.88rem; font-weight: 500; color: rgba(255,255,255,0.5);
+      transition: all 0.18s; width: 100%; background: none; border: none;
+    }
+    .logout-btn:hover { background: rgba(220,38,38,0.15); color: #fca5a5; }
+
+    /* ── MAIN ── */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: white; border-bottom: 1.5px solid var(--border);
+      padding: 0 28px; height: 62px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+    .hamburger span { display: block; width: 20px; height: 2px; background: var(--dark); margin: 4px 0; border-radius: 2px; }
+    .page-title { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.2rem; color: var(--dark); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .notif-btn {
+      position: relative; background: var(--bg); border: 1.5px solid var(--border);
+      width: 38px; height: 38px; border-radius: 9px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 8px; height: 8px; background: var(--red); border-radius: 50%;
+      border: 1.5px solid white;
+    }
+    .balance-chip {
+      background: var(--green-light); border: 1.5px solid var(--border);
+      padding: 6px 14px; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 700; color: var(--green-dark);
+    }
+
+    /* ── CONTENT ── */
+    .content { padding: 28px; flex: 1; }
+
+    /* ── PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── STAT CARDS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 28px; }
+    .stat-card {
+      background: white; border-radius: 14px; padding: 22px 20px;
+      border: 1.5px solid var(--border); position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--green);
+    }
+    .stat-card.amber::before { background: var(--accent); }
+    .stat-card.blue::before  { background: var(--blue); }
+    .stat-card.red::before   { background: var(--red); }
+    .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 800; color: var(--dark); }
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── SECTION HEADER ── */
+    .section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-hdr h3 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.1rem; color: var(--dark); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.85rem; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-green { background: var(--green); color: white; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-muted); }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+    .btn-amber { background: var(--accent); color: var(--dark); }
+    .btn-red { background: var(--red); color: white; }
+
+    /* ── TABLE ── */
+    .table-wrap { background: white; border-radius: 14px; border: 1.5px solid var(--border); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--green-pale); }
+    th { padding: 12px 16px; text-align: left; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+    td { padding: 14px 16px; font-size: 0.88rem; color: var(--text); border-top: 1px solid var(--border); }
+    tr:hover td { background: var(--green-pale); }
+
+    /* ── BADGES ── */
+    .badge { display: inline-flex; padding: 3px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; }
+    .badge-open     { background: var(--blue-light);  color: var(--blue); }
+    .badge-assigned { background: var(--accent-light); color: #92400e; }
+    .badge-submitted{ background: #ede9fe; color: #6d28d9; }
+    .badge-approved { background: var(--green-light); color: var(--green-dark); }
+    .badge-pending  { background: var(--accent-light); color: #92400e; }
+    .badge-completed{ background: var(--green-light); color: var(--green-dark); }
+    .badge-failed   { background: var(--red-light);   color: var(--red); }
+
+    /* ── CARDS ── */
+    .task-card {
+      background: white; border-radius: 14px; border: 1.5px solid var(--border);
+      padding: 20px 22px; margin-bottom: 14px; transition: box-shadow 0.2s;
+    }
+    .task-card:hover { box-shadow: 0 4px 20px rgba(22,163,74,0.1); }
+    .task-card-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; gap: 12px; }
+    .task-title { font-weight: 700; font-size: 0.97rem; color: var(--dark); }
+    .task-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+    .task-meta-item { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .task-amount { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.15rem; color: var(--green); white-space: nowrap; }
+    .task-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ── WITHDRAW MODAL ── */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 300; align-items: center; justify-content: center; padding: 16px; }
+    .overlay.open { display: flex; }
+    .modal { background: white; border-radius: 18px; width: 100%; max-width: 420px; overflow: hidden; animation: popUp 0.25s ease; }
+    @keyframes popUp { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-hdr { background: linear-gradient(135deg, var(--green-deeper), var(--green)); padding: 24px 28px; position: relative; }
+    .modal-hdr h3 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.15rem; color: white; }
+    .modal-hdr p { font-size: 0.83rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+    .modal-close { position: absolute; top: 14px; right: 16px; background: rgba(255,255,255,0.15); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 0.85rem; }
+    .modal-body { padding: 24px 28px 28px; }
+    .fg { margin-bottom: 16px; }
+    .fg label { display: block; font-size: 0.77rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--dark); margin-bottom: 7px; }
+    .fg input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: 0.92rem; outline: none; background: var(--green-pale); }
+    .fg input:focus { border-color: var(--green); background: white; }
+    .modal-submit { width: 100%; padding: 13px; background: var(--green); color: white; border: none; border-radius: 9px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.97rem; cursor: pointer; }
+    .modal-submit:hover { background: var(--green-dark); }
+
+    /* ── NOTIF PANEL ── */
+    .notif-panel {
+      position: absolute; top: 52px; right: 0;
+      background: white; border: 1.5px solid var(--border);
+      border-radius: 14px; width: 320px; box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      z-index: 200; display: none;
+    }
+    .notif-panel.open { display: block; }
+    .notif-hdr { padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.88rem; color: var(--dark); }
+    .notif-item { padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+    .notif-item.unread { background: var(--green-pale); }
+    .notif-time { font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; }
+    .notif-empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+
+    /* ── PROFILE FORM ── */
+    .profile-card { background: white; border-radius: 14px; border: 1.5px solid var(--border); padding: 28px; max-width: 560px; }
+    .profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; color: white; margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.77rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--dark); margin-bottom: 7px; }
+    .form-group input, .form-group select { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; background: var(--green-pale); }
+    .form-group input:focus, .form-group select:focus { border-color: var(--green); background: white; }
+    .divider-line { border: none; border-top: 1.5px solid var(--border); margin: 24px 0; }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--dark); color: white; padding: 12px 20px; border-radius: 10px; font-size: 0.88rem; font-weight: 500; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.3s; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--green); }
+    .toast.error { background: var(--red); }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .hamburger { display: block; }
+      .content { padding: 18px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">G</div>
+    <span class="brand-name">Global <span>Writers</span></span>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarInitial">B</div>
+    <div>
+      <div class="user-name" id="sidebarName">Brian Mwangi</div>
+      <div class="user-role">✍️ Writer</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showPanel('dashboard', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="showPanel('tasks', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Browse Tasks
+      <span class="nav-badge" id="openTasksBadge">12</span>
+    </div>
+    <div class="nav-item" onclick="showPanel('mytasks', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      My Tasks
+    </div>
+    <div class="nav-section">Finance</div>
+    <div class="nav-item" onclick="showPanel('earnings', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Earnings
+    </div>
+    <div class="nav-item" onclick="showPanel('withdraw', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+      Withdraw
+    </div>
+    <div class="nav-section">Account</div>
+    <div class="nav-item" onclick="showPanel('profile', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      My Profile
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="handleLogout()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="17" height="17"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="page-title" id="pageTitle">Dashboard</span>
+    </div>
+    <div class="topbar-right" style="position:relative;">
+      <div class="balance-chip">💰 Ksh <span id="topBalance">4,250</span></div>
+      <div class="notif-btn" onclick="toggleNotif()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18" height="18"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span class="notif-dot" id="notifDot"></span>
+      </div>
+      <!-- NOTIFICATION DROPDOWN -->
+      <div class="notif-panel" id="notifPanel">
+        <div class="notif-hdr">🔔 Notifications</div>
+        <div class="notif-item unread">
+          Your submission for "Business Ethics Essay" has been approved!
+          <div class="notif-time">2 hours ago</div>
+        </div>
+        <div class="notif-item unread">
+          Ksh 4,500 has been added to your balance.
+          <div class="notif-time">2 hours ago</div>
+        </div>
+        <div class="notif-item">
+          You have been assigned a new task. Login to start working.
+          <div class="notif-time">Yesterday</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── DASHBOARD PANEL ── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Available Balance</div>
+          <div class="stat-value">Ksh <span id="balanceVal">4,250</span></div>
+          <div class="stat-sub">Ready to withdraw</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Total Earned</div>
+          <div class="stat-value">Ksh <span id="totalEarned">28,500</span></div>
+          <div class="stat-sub">All time</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Active Tasks</div>
+          <div class="stat-value" id="activeTasks">1</div>
+          <div class="stat-sub">In progress today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completed Tasks</div>
+          <div class="stat-value" id="completedTasks">14</div>
+          <div class="stat-sub">This month</div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="section-hdr">
+        <h3>Recent Activity</h3>
+        <button class="btn btn-outline btn-sm" onclick="showPanel('earnings', document.querySelector('[onclick*=earnings]'))">View All</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Description</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="recentActivity">
+            <tr><td>Business Ethics Essay</td><td>Earning</td><td style="color:var(--green);font-weight:700;">+Ksh 4,500</td><td><span class="badge badge-completed">Completed</span></td><td>Today</td></tr>
+            <tr><td>M-PESA Withdrawal</td><td>Withdrawal</td><td style="color:var(--red);font-weight:700;">-Ksh 5,000</td><td><span class="badge badge-completed">Completed</span></td><td>Yesterday</td></tr>
+            <tr><td>Nursing Research Paper</td><td>Earning</td><td style="color:var(--green);font-weight:700;">+Ksh 3,800</td><td><span class="badge badge-completed">Completed</span></td><td>2 days ago</td></tr>
+            <tr><td>Statistics Assignment</td><td>Earning</td><td style="color:var(--green);font-weight:700;">+Ksh 3,200</td><td><span class="badge badge-completed">Completed</span></td><td>3 days ago</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── BROWSE TASKS PANEL ── -->
+    <div class="panel" id="panel-tasks">
+      <div class="section-hdr" style="margin-bottom:20px;">
+        <h3>Available Tasks</h3>
+        <div style="display:flex;gap:8px;">
+          <select style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;" id="subjectFilter" onchange="filterTasks()">
+            <option value="">All Subjects</option>
+            <option>Business Studies</option><option>Engineering</option>
+            <option>Medicine & Nursing</option><option>Statistics & Math</option>
+            <option>Law</option><option>Computer Science</option>
+            <option>English & Literature</option><option>History</option>
+          </select>
+        </div>
+      </div>
+      <div id="tasksList">
+        <!-- Task cards rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ── MY TASKS PANEL ── -->
+    <div class="panel" id="panel-mytasks">
+      <div class="section-hdr" style="margin-bottom:20px;">
+        <h3>My Tasks</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task</th><th>Subject</th><th>Amount</th><th>Deadline</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Marketing Strategy Report</strong></td>
+              <td>Business Studies</td>
+              <td style="font-weight:700;color:var(--green);">Ksh 4,500</td>
+              <td>Today 11:59 PM</td>
+              <td><span class="badge badge-assigned">Assigned</span></td>
+              <td><button class="btn btn-green btn-sm" onclick="openSubmitModal()">Submit</button></td>
+            </tr>
+            <tr>
+              <td><strong>Business Ethics Essay</strong></td>
+              <td>Business Studies</td>
+              <td style="font-weight:700;color:var(--green);">Ksh 4,500</td>
+              <td>Yesterday</td>
+              <td><span class="badge badge-approved">Approved</span></td>
+              <td><span style="font-size:0.8rem;color:var(--text-muted);">Paid ✓</span></td>
+            </tr>
+            <tr>
+              <td><strong>Nursing Research Paper</strong></td>
+              <td>Medicine & Nursing</td>
+              <td style="font-weight:700;color:var(--green);">Ksh 3,800</td>
+              <td>2 days ago</td>
+              <td><span class="badge badge-approved">Approved</span></td>
+              <td><span style="font-size:0.8rem;color:var(--text-muted);">Paid ✓</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── EARNINGS PANEL ── -->
+    <div class="panel" id="panel-earnings">
+      <div class="stats-grid" style="margin-bottom:24px;">
+        <div class="stat-card"><div class="stat-label">This Month</div><div class="stat-value">Ksh 18,500</div></div>
+        <div class="stat-card amber"><div class="stat-label">Last Month</div><div class="stat-value">Ksh 22,000</div></div>
+        <div class="stat-card blue"><div class="stat-label">Total Withdrawn</div><div class="stat-value">Ksh 24,250</div></div>
+        <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value">Ksh 0</div></div>
+      </div>
+      <div class="section-hdr"><h3>Payment History</h3></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Description</th><th>Type</th><th>Amount</th><th>M-PESA Receipt</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            <tr><td>Business Ethics Essay</td><td>Earning</td><td style="color:var(--green);font-weight:700;">+Ksh 4,500</td><td>QHY3K9P2LM</td><td><span class="badge badge-completed">Completed</span></td><td>Today</td></tr>
+            <tr><td>Withdrawal to M-PESA</td><td>Withdrawal</td><td style="color:var(--red);font-weight:700;">-Ksh 5,000</td><td>QHX2J8N1KL</td><td><span class="badge badge-completed">Completed</span></td><td>Yesterday</td></tr>
+            <tr><td>Nursing Research Paper</td><td>Earning</td><td style="color:var(--green);font-weight:700;">+Ksh 3,800</td><td>QGW1I7M0JK</td><td><span class="badge badge-completed">Completed</span></td><td>2 days ago</td></tr>
+            <tr><td>Statistics Assignment</td><td>Earning</td><td style="color:var(--green);font-weight:700;">+Ksh 3,200</td><td>QFV0H6L9IJ</td><td><span class="badge badge-completed">Completed</span></td><td>3 days ago</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── WITHDRAW PANEL ── -->
+    <div class="panel" id="panel-withdraw">
+      <div style="max-width:480px;">
+        <div class="stat-card" style="margin-bottom:24px;">
+          <div class="stat-label">Available Balance</div>
+          <div class="stat-value">Ksh 4,250</div>
+          <div class="stat-sub">Withdrawable via M-PESA anytime</div>
+        </div>
+        <div class="profile-card">
+          <h3 style="font-family:'Playfair Display',serif;font-weight:800;font-size:1.1rem;color:var(--dark);margin-bottom:20px;">💳 Withdraw to M-PESA</h3>
+          <div class="form-group">
+            <label>M-PESA Phone Number</label>
+            <input type="tel" id="withdrawPhone" placeholder="e.g. 0712345678" />
+          </div>
+          <div class="form-group">
+            <label>Amount (Ksh)</label>
+            <input type="number" id="withdrawAmount" placeholder="Minimum Ksh 10" min="10" />
+          </div>
+          <div style="background:var(--green-pale);border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:20px;font-size:0.84rem;color:var(--text-muted);line-height:1.6;">
+            ✅ Payments processed within 3 hours<br/>
+            ✅ Available 24/7<br/>
+            ✅ No deductions — full amount sent
+          </div>
+          <button class="btn btn-green" style="width:100%;padding:13px;font-size:0.97rem;" onclick="handleWithdraw()">
+            Withdraw via M-PESA →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE PANEL ── -->
+    <div class="panel" id="panel-profile">
+      <div class="profile-card">
+        <div class="profile-avatar" id="profileInitial">B</div>
+        <h3 style="font-family:'Playfair Display',serif;font-weight:800;font-size:1.1rem;color:var(--dark);margin-bottom:20px;">Personal Information</h3>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" id="pFirstName" value="Brian" /></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="pLastName" value="Mwangi" /></div>
+        </div>
+        <div class="form-group"><label>Username</label><input type="text" id="pUsername" value="brianmwangi" /></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="pEmail" value="brian@example.com" /></div>
+        <div class="form-group"><label>Phone Number (M-PESA)</label><input type="tel" id="pPhone" value="0712345678" /></div>
+        <div class="form-group">
+          <label>Subject Speciality</label>
+          <select id="pSubject">
+            <option>Business Studies</option><option>Engineering</option>
+            <option>Medicine & Nursing</option><option>Statistics & Math</option>
+            <option>Law</option><option>Computer Science</option>
+          </select>
+        </div>
+        <hr class="divider-line" />
+        <h3 style="font-family:'Playfair Display',serif;font-weight:800;font-size:1rem;color:var(--dark);margin-bottom:16px;">Change Password</h3>
+        <div class="form-group"><label>Current Password</label><input type="password" id="pCurrPass" placeholder="Enter current password" /></div>
+        <div class="form-group"><label>New Password</label><input type="password" id="pNewPass" placeholder="Enter new password" /></div>
+        <button class="btn btn-green" style="margin-top:4px;" onclick="handleSaveProfile()">Save Changes</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- SUBMIT TASK MODAL -->
+<div class="overlay" id="submitModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <button class="modal-close" onclick="closeModal('submitModal')">✕</button>
+      <h3>Submit Task</h3>
+      <p>Upload your completed work file</p>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Google Drive / Dropbox Link</label><input type="url" id="submitUrl" placeholder="Paste your file link here" /></div>
+      <div class="fg"><label>Notes to Reviewer (optional)</label><input type="text" id="submitNotes" placeholder="Any notes for the reviewer..." /></div>
+      <button class="modal-submit" onclick="handleSubmitTask()">Submit Task →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── NAV ──────────────────────────────────────────────────
+  function showPanel(name, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    const titles = { dashboard:'Dashboard', tasks:'Browse Tasks', mytasks:'My Tasks', earnings:'Earnings', withdraw:'Withdraw', profile:'My Profile' };
+    document.getElementById('pageTitle').textContent = titles[name] || name;
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  // ── NOTIFICATIONS ────────────────────────────────────────
+  function toggleNotif() {
+    document.getElementById('notifPanel').classList.toggle('open');
+    document.getElementById('notifDot').style.display = 'none';
+  }
+  document.addEventListener('click', e => {
+    const panel = document.getElementById('notifPanel');
+    if (!e.target.closest('.notif-btn') && !e.target.closest('.notif-panel')) {
+      panel.classList.remove('open');
+    }
+  });
+
+  // ── TASK CARDS ───────────────────────────────────────────
+  const sampleTasks = [
+    { id:1, title:'Financial Analysis Report', subject:'Finance & Accounting', pages:5, amount:4500, deadline:'Today 11:59 PM', description:'Analyze the financial statements of Apple Inc for FY2023...' },
+    { id:2, title:'Nursing Care Plan — Diabetes', subject:'Medicine & Nursing', pages:4, amount:3800, deadline:'Tomorrow 8 AM', description:'Develop a comprehensive nursing care plan for a Type 2 diabetes patient...' },
+    { id:3, title:'Software Engineering Design Doc', subject:'Computer Science', pages:6, amount:5000, deadline:'Tomorrow 12 PM', description:'Design a UML class diagram and ER diagram for an e-commerce system...' },
+    { id:4, title:'History Essay — Cold War', subject:'History', pages:3, amount:2800, deadline:'Today 6 PM', description:'Analyze the causes and consequences of the Cold War between 1945-1991...' },
+    { id:5, title:'Business Law Case Study', subject:'Law', pages:4, amount:4200, deadline:'Tomorrow 5 PM', description:'Analyze the legal implications of a corporate merger scenario...' },
+    { id:6, title:'Statistical Analysis in SPSS', subject:'Statistics & Math', pages:5, amount:4500, deadline:'Today 9 PM', description:'Run regression analysis on the provided dataset and interpret the results...' },
+  ];
+
+  function renderTasks(tasks) {
+    const el = document.getElementById('tasksList');
+    if (tasks.length === 0) {
+      el.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);">No tasks available right now. Check back at 8 AM.</div>';
+      return;
+    }
+    el.innerHTML = tasks.map(t => `
+      <div class="task-card">
+        <div class="task-card-hdr">
+          <div>
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">
+              <span class="task-meta-item">📚 ${t.subject}</span>
+              <span class="task-meta-item">📄 ${t.pages} pages</span>
+              <span class="task-meta-item">⏰ ${t.deadline}</span>
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-muted);line-height:1.6;">${t.description}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div class="task-amount">Ksh ${t.amount.toLocaleString()}</div>
+            <span class="badge badge-open" style="margin-top:6px;">Open</span>
+          </div>
+        </div>
+        <div class="task-actions" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <button class="btn btn-green btn-sm" onclick="placeBid(${t.id}, '${t.title}')">Place Bid →</button>
+          <button class="btn btn-outline btn-sm">View Details</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterTasks() {
+    const sub = document.getElementById('subjectFilter').value;
+    const filtered = sub ? sampleTasks.filter(t => t.subject === sub) : sampleTasks;
+    renderTasks(filtered);
+  }
+
+  function placeBid(id, title) {
+    showToast(`Bid placed on "${title}"! Waiting for admin assignment.`, 'success');
+    // API: POST /api/tasks/{id}/bid
+  }
+
+  // ── MODALS ───────────────────────────────────────────────
+  function openSubmitModal() { document.getElementById('submitModal').classList.add('open'); }
+  function closeModal(id)    { document.getElementById(id).classList.remove('open'); }
+
+  function handleSubmitTask() {
+    const url = document.getElementById('submitUrl').value.trim();
+    if (!url) { showToast('Please paste your file link.', 'error'); return; }
+    showToast('Task submitted successfully! Awaiting review.', 'success');
+    closeModal('submitModal');
+    // API: POST /api/tasks/{id}/submit
+  }
+
+  // ── WITHDRAW ─────────────────────────────────────────────
+  function handleWithdraw() {
+    const phone  = document.getElementById('withdrawPhone').value.trim();
+    const amount = document.getElementById('withdrawAmount').value;
+    if (!phone || !amount) { showToast('Please fill in all fields.', 'error'); return; }
+    if (parseInt(amount) < 10) { showToast('Minimum withdrawal is Ksh 10.', 'error'); return; }
+    showToast(`Ksh ${parseInt(amount).toLocaleString()} withdrawal initiated. M-PESA confirmation coming shortly!`, 'success');
+    // API: POST /api/payments/withdraw
+  }
+
+  // ── PROFILE ──────────────────────────────────────────────
+  function handleSaveProfile() {
+    showToast('Profile updated successfully!', 'success');
+    // API: PUT /api/users/me
+  }
+
+  // ── AUTH ─────────────────────────────────────────────────
+  function handleLogout() {
+    if (confirm('Are you sure you want to logout?')) {
+      localStorage.removeItem('gw_token');
+      window.location.href = '/';
+    }
+  }
+
+  // ── TOAST ────────────────────────────────────────────────
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type + ' show';
+    setTimeout(() => t.className = 'toast', 3500);
+  }
+
+  // ── INIT ─────────────────────────────────────────────────
+  renderTasks(sampleTasks);
+  document.getElementById('openTasksBadge').textContent = sampleTasks.length;
+
+  // Load user from localStorage token (when API is connected)
+  const user = JSON.parse(localStorage.getItem('gw_user') || '{"first_name":"Brian","last_name":"Mwangi"}');
+  const initial = (user.first_name || 'W')[0].toUpperCase();
+  document.getElementById('sidebarInitial').textContent = initial;
+  document.getElementById('profileInitial').textContent = initial;
+  document.getElementById('sidebarName').textContent = `${user.first_name} ${user.last_name}`;
+</script>
+</body>
+</html>
